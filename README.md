@@ -1,18 +1,28 @@
 # Go Todo CLI
 
-A command-line To-Do application built with Go.
+A simple command-line Todo application built with Go.
 
 ## Features
 
 - Add tasks
 - View tasks
 - Delete tasks
+- Delete confirmation
+- Input validation
 
-## Tech
+## Tech Stack
 
 - Go
-- bufio.Reader
+- bufio
+- slices
+- strconv
+
+## What I Learned
+
+- Functions
 - Slices
+- CLI input
+- Modular programming
 
 ## Author
 
