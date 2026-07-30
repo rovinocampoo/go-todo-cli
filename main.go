@@ -9,6 +9,18 @@ import (
 	"strings"
 )
 
+func showMenu() {
+	fmt.Println("==================================================================")
+	fmt.Println("Rovin's second Go project. The Mighty TODO APP!")
+	fmt.Println("==================================================================")
+	fmt.Println("\n1. Add Task")
+	fmt.Println("2. View Tasks")
+	fmt.Println("3. Complete Tasks")
+	fmt.Println("4. Delete Task")
+	fmt.Println("5. Exit")
+	fmt.Print("Choose (1-5):")
+}
+
 func addTask(reader *bufio.Reader, tasks []Task, nextID int) ([]Task, int) {
 	fmt.Print("Enter Task: ")
 	inputTask := readLine(reader)
@@ -23,47 +35,14 @@ func addTask(reader *bufio.Reader, tasks []Task, nextID int) ([]Task, int) {
 	return tasks, nextID
 }
 
-func deleteTask(reader *bufio.Reader, tasks []Task) []Task {
-	for {
-		index := -1
-		if len(tasks) == 0 {
-			fmt.Println("No task to delete.")
-			return tasks
-		}
-		viewTasks(tasks)
-		fmt.Print("Which task do you want to delete (ID assigned):")
-		taskNumber := readInt(reader)
-		for i, task := range tasks {
-			if taskNumber == task.ID {
-				index = i
-				break
-			}
-		}
-		if index == -1 {
-			fmt.Println("Task ID not found.")
-			continue
-		}
-		fmt.Print("Are you sure? (y/n): ")
-		inputChoice := readLine(reader)
-		switch inputChoice {
-		case "y":
-			deletedTask := tasks[index].Title
-			tasks = slices.Delete(tasks, index, index+1)
-			fmt.Println("Deleted:", deletedTask)
-			return tasks
-		case "n":
-			fmt.Println("Pick another task then:")
-			continue
-		default:
-			fmt.Println("Invalid response.")
-			continue
-		}
-	}
+func isTaskEmpty(tasks []Task) bool {
+	//return true or false depending on the length of task
+	return len(tasks) == 0
 }
 
 func viewTasks(tasks []Task) {
-	if len(tasks) == 0 {
-		fmt.Println("No tasks found.")
+	if isTaskEmpty(tasks) {
+		fmt.Println("No task added yet.")
 		return
 	}
 	for _, task := range tasks {
@@ -76,53 +55,90 @@ func viewTasks(tasks []Task) {
 	}
 }
 
-func completeTask(reader *bufio.Reader, tasks []Task) []Task {
+func findTaskByID(tasks []Task, taskNumber int) int {
+	for i, task := range tasks {
+		if taskNumber == task.ID {
+			return i
+		}
+	}
+	return -1
+}
+
+func selectTaskByID(reader *bufio.Reader, tasks []Task, action string) int {
 	for {
-		index := -1
-		if len(tasks) == 0 {
-			fmt.Println("No task to complete.")
-			return tasks
+		if isTaskEmpty(tasks) {
+			fmt.Printf("No task to %s.\n", action)
+			return -1
 		}
+
 		viewTasks(tasks)
-		fmt.Print("Which task do you want to complete (ID assigned):")
+
+		fmt.Printf("Which task do you want to %s (ID assigned): ", action)
 		taskNumber := readInt(reader)
-		for i, task := range tasks {
-			if taskNumber == task.ID {
-				index = i
-				break
-			}
-		}
+
+		index := findTaskByID(tasks, taskNumber)
+
 		if index == -1 {
-			fmt.Println("Task ID not found.")
+			fmt.Println("Task ID not found. Enter new task ID.")
 			continue
 		}
-		fmt.Print("Are you sure? (y/n): ")
-		inputChoice := readLine(reader)
-		switch inputChoice {
-		case "y":
-			tasks[index].Completed = true
-			fmt.Println("Completed:", tasks[index].Title)
-			return tasks
-		case "n":
-			fmt.Println("Pick another task then:")
-			continue
-		default:
-			fmt.Println("Invalid response.")
-			continue
-		}
+		return index
 	}
 }
 
-func showMenu() {
-	fmt.Println("==================================================================")
-	fmt.Println("Rovin's second Go project. The Mighty TODO APP!")
-	fmt.Println("==================================================================")
-	fmt.Println("\n1. Add Task")
-	fmt.Println("2. View Tasks")
-	fmt.Println("3. Complete Tasks")
-	fmt.Println("4. Delete Task")
-	fmt.Println("5. Exit")
-	fmt.Print("Choose (1-5):")
+func completeTask(reader *bufio.Reader, tasks []Task) []Task {
+	for {
+		index := selectTaskByID(reader, tasks, "complete")
+
+		if index == -1 {
+			return tasks
+		}
+
+		if !confirm(reader) {
+			fmt.Println("Pick another task to complete then.")
+			continue
+		}
+		tasks[index].Completed = true
+		fmt.Println("Completed:", tasks[index].Title)
+		return tasks
+
+	}
+
+}
+
+func deleteTask(reader *bufio.Reader, tasks []Task) []Task {
+	for {
+		index := selectTaskByID(reader, tasks, "delete")
+		if index == -1 {
+			return tasks
+		}
+		if !confirm(reader) {
+			fmt.Println("Pick another task to delete then.")
+			continue
+		}
+		deletedTask := tasks[index].Title
+		tasks = slices.Delete(tasks, index, index+1)
+		fmt.Println("Deleted:", deletedTask)
+		return tasks
+	}
+
+}
+
+func confirm(reader *bufio.Reader) bool {
+	for {
+		fmt.Print("Are you sure? (y/n): ")
+
+		choice := strings.ToLower(readLine(reader))
+
+		switch choice {
+		case "y":
+			return true
+		case "n":
+			return false
+		default:
+			fmt.Println("Invalid response.")
+		}
+	}
 }
 
 func readLine(reader *bufio.Reader) string {
