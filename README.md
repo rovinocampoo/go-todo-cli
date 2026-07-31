@@ -1,17 +1,18 @@
 # Mighty TODO App
 
-A simple command-line TODO application built with Go to practice core programming concepts such as structs, slices, functions, loops, user input, and clean code organization.
+A simple command-line TODO application built in Go to practice Go fundamentals including structs, slices, functions, reusable helper methods, and clean program organization.
+
+---
 
 ## Features
 
 - ✅ Add new tasks
-- ✅ View all tasks
-- ✅ Mark tasks as completed
-- ✅ Delete tasks by ID
-- ✅ Automatic unique task IDs
-- ✅ Confirmation prompt before completing or deleting tasks
-- ✅ Input validation for invalid task IDs
-- ✅ Reusable helper functions to reduce duplicate code
+- 📋 View all tasks
+- 🔄 Toggle task completion (Complete ↔ Incomplete)
+- ✏️ Edit existing task titles
+- 🗑️ Delete tasks by ID
+- ✔️ Confirmation prompts before modifying tasks
+- 🆔 Automatically assigns unique task IDs
 
 ---
 
@@ -19,11 +20,11 @@ A simple command-line TODO application built with Go to practice core programmin
 
 - Go
 - Go Standard Library
-  - `fmt`
-  - `bufio`
-  - `strings`
-  - `strconv`
-  - `slices`
+  - fmt
+  - bufio
+  - strings
+  - strconv
+  - slices
 
 ---
 
@@ -32,13 +33,13 @@ A simple command-line TODO application built with Go to practice core programmin
 Clone the repository.
 
 ```bash
-git clone https://github.com/rovinocampoo/go-todo-cli.git
+git clone https://github.com/rovinocampoo/go-todo-cli
 ```
 
-Navigate to the project directory.
+Navigate into the project.
 
 ```bash
-cd go-todo-cli
+cd mighty-todo-app
 ```
 
 Run the application.
@@ -51,43 +52,43 @@ go run .
 
 ## Usage
 
-After launching the application, choose one of the available options:
+Choose an option from the menu.
 
-```text
+```
 1. Add Task
 2. View Tasks
-3. Complete Task
+3. Toggle Tasks
 4. Delete Task
-5. Exit
+5. Edit Task
+6. Exit
 ```
 
-Each task is assigned a unique ID that remains unchanged, even after tasks are deleted.
-
-Example:
-
-```text
-1. [ ] Learn Go
-2. [✓] Finish TODO App
-3. [ ] Push project to GitHub
-```
+Every task receives a unique ID that remains unchanged, even after tasks are deleted.
 
 ---
 
 ## Project Structure
 
 ```
-go-todo-cli/
-│
-├── main.go
-├── go.mod
-└── README.md
+main.go
 ```
+
+Current implementation includes:
+
+- Task struct
+- Menu-driven interface
+- Helper functions
+- Slice manipulation
+- User input validation
+- Reusable task-selection logic
 
 ---
 
-## Concepts Practiced
+## What I Learned
 
-This project was created to reinforce the following Go concepts:
+This project helped me practice:
+
+### Go Fundamentals
 
 - Variables
 - Functions
@@ -96,42 +97,42 @@ This project was created to reinforce the following Go concepts:
 - Loops
 - Switch statements
 - Multiple return values
-- User input using `bufio.Reader`
-- Input validation
-- Helper functions
-- Code reuse
-- Separation of responsibilities
-- Basic CRUD operations
+- User input with `bufio.Reader`
 
----
+### Writing Cleaner Code
 
-## What I Learned
+- Breaking large problems into smaller reusable functions
+- Avoiding duplicate code (DRY principle)
+- Creating helper functions
+- Separating business logic from user interaction
+- Returning early to reduce nested conditions
+- Organizing code into reusable components
 
-While building this project, I learned how to:
+### Program Design
 
-- Design reusable helper functions
-- Reduce duplicate code by extracting common logic
-- Separate responsibilities into focused functions
-- Work with slices for adding, updating, and deleting data
-- Validate user input
-- Build an interactive command-line application
-- Improve code readability through refactoring
+- Using a `Task` struct to model data
+- Working with slices of structs
+- Finding items by ID
+- Editing data inside slices
+- Deleting elements using `slices.Delete()`
+- Toggling boolean values
+- Building a reusable task selection workflow
+- Designing a menu-driven CLI application
 
 ---
 
 ## Future Improvements
 
-- [ ] Save tasks to a JSON file
-- [ ] Load tasks automatically on startup
-- [ ] Edit task titles
-- [ ] Search tasks by keyword
+- [ ] Save tasks to JSON
+- [ ] Load tasks on startup
+- [ ] Search tasks
+- [ ] Filter completed tasks
 - [ ] Sort tasks
 - [ ] Add due dates
 - [ ] Add task priorities
-- [ ] Unit tests
 - [ ] PostgreSQL database
-- [ ] REST API version
-- [ ] Web interface using Go
+- [ ] Unit tests
+- [ ] Package the project into multiple Go files
 
 ---
 
@@ -139,4 +140,4 @@ While building this project, I learned how to:
 
 **Kharl Rovin Ocampo**
 
-GitHub: https://github.com/rovinocampoo
+Second Go project built while learning Go from scratch.
