@@ -1,69 +1,50 @@
-# Mighty TODO App
+# The Mighty TODO App
 
-A simple command-line TODO application built in Go to practice Go fundamentals including structs, slices, functions, reusable helper methods, and clean program organization.
+My second Go project as part of my Go learning journey.
+
+A simple command-line TODO application that allows users to manage their tasks while persisting data using JSON files.
 
 ---
 
 ## Features
 
-- ✅ Add new tasks
-- 📋 View all tasks
-- 🔄 Toggle task completion (Complete ↔ Incomplete)
-- ✏️ Edit existing task titles
-- 🗑️ Delete tasks by ID
-- ✔️ Confirmation prompts before modifying tasks
-- 🆔 Automatically assigns unique task IDs
+- Add Tasks
+- View Tasks
+- Edit Tasks
+- Delete Tasks
+- Toggle Complete/Incomplete
+- Automatic JSON Persistence
+- Loads existing tasks on startup
+- Continues task IDs across sessions
+- Confirmation prompts for destructive actions
 
 ---
 
-## Technologies Used
+## Concepts Learned
+
+This project helped me practice:
+
+- Structs
+- Slices
+- Functions
+- Multiple Return Values
+- Error Handling
+- File I/O
+- JSON Marshal / Unmarshal
+- Reading & Writing Files
+- Pointers
+- Helper Functions
+- CRUD Application Design
+
+---
+
+## Technologies
 
 - Go
-- Go Standard Library
-  - fmt
-  - bufio
-  - strings
-  - strconv
-  - slices
-
----
-
-## Installation
-
-Clone the repository.
-
-```bash
-git clone https://github.com/rovinocampoo/go-todo-cli
-```
-
-Navigate into the project.
-
-```bash
-cd mighty-todo-app
-```
-
-Run the application.
-
-```bash
-go run .
-```
-
----
-
-## Usage
-
-Choose an option from the menu.
-
-```
-1. Add Task
-2. View Tasks
-3. Toggle Tasks
-4. Delete Task
-5. Edit Task
-6. Exit
-```
-
-Every task receives a unique ID that remains unchanged, even after tasks are deleted.
+- encoding/json
+- os
+- bufio
+- slices
 
 ---
 
@@ -71,70 +52,60 @@ Every task receives a unique ID that remains unchanged, even after tasks are del
 
 ```
 main.go
+
+├── Menu
+├── Features
+│   ├── Add Task
+│   ├── View Tasks
+│   ├── Edit Task
+│   ├── Delete Task
+│   ├── Toggle Task
+│   ├── Save Tasks
+│   └── Load Tasks
+└── Helpers
 ```
 
-Current implementation includes:
+---
 
-- Task struct
-- Menu-driven interface
-- Helper functions
-- Slice manipulation
-- User input validation
-- Reusable task-selection logic
+## Example
+
+```
+1. Add Task
+2. View Tasks
+3. Toggle Task
+4. Delete Task
+5. Edit Task
+6. Exit
+
+Choose (1-6):
+```
+
+Tasks are automatically saved into:
+
+```
+tasks.json
+```
+
+and loaded automatically the next time the application starts.
 
 ---
 
 ## What I Learned
 
-This project helped me practice:
+This project taught me how to build a complete CRUD application in Go while keeping the code organized by separating user interaction, business logic, and persistence.
 
-### Go Fundamentals
-
-- Variables
-- Functions
-- Structs
-- Slices
-- Loops
-- Switch statements
-- Multiple return values
-- User input with `bufio.Reader`
-
-### Writing Cleaner Code
-
-- Breaking large problems into smaller reusable functions
-- Avoiding duplicate code (DRY principle)
-- Creating helper functions
-- Separating business logic from user interaction
-- Returning early to reduce nested conditions
-- Organizing code into reusable components
-
-### Program Design
-
-- Using a `Task` struct to model data
-- Working with slices of structs
-- Finding items by ID
-- Editing data inside slices
-- Deleting elements using `slices.Delete()`
-- Toggling boolean values
-- Building a reusable task selection workflow
-- Designing a menu-driven CLI application
+It also introduced me to JSON serialization, file handling, and designing small applications with maintainable functions.
 
 ---
 
-## Future Improvements
+## Next Project
 
-- [ ] Save tasks to JSON
-- [ ] Load tasks on startup
-- [ ] Search tasks
-- [ ] Filter completed tasks
-- [ ] Sort tasks
-- [ ] Add due dates
-- [ ] Add task priorities
-- [ ] PostgreSQL database
-- [ ] Unit tests
-- [ ] Package the project into multiple Go files
+This project is considered **Version 1.0 Complete**.
 
----
+Next step:
+- Build an HTTP REST API in Go
+- Learn packages and project structure
+- Connect Go to PostgreSQL
 
 ## Author
 

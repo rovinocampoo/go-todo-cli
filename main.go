@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"fmt"
 	"os"
 	"slices"
@@ -19,9 +20,13 @@ type Task struct {
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 	var tasks []Task
-	nextID := 1
+	tasks, nextID, err := loadTasks()
+	if err != nil {
+		fmt.Println("Failed to load tasks:", err)
+	}
 
 	for {
+		modified := false
 		showMenu()
 		choice := readInt(reader)
 		if choice == 6 {
@@ -35,15 +40,23 @@ func main() {
 
 		switch choice {
 		case 1:
-			tasks, nextID = addTask(reader, tasks, nextID)
+			tasks, nextID, modified = addTask(reader, tasks, nextID)
 		case 2:
 			viewTasks(tasks)
 		case 3:
-			tasks = toggleTask(reader, tasks)
+			tasks, modified = toggleTask(reader, tasks)
 		case 4:
-			tasks = deleteTask(reader, tasks)
+			tasks, modified = deleteTask(reader, tasks)
 		case 5:
-			tasks = editTask(reader, tasks)
+			tasks, modified = editTask(reader, tasks)
+		}
+		if modified {
+			err := saveTasks(tasks)
+			if err == nil {
+				fmt.Println("Tasks saved in file.")
+			} else {
+				fmt.Println("Failed to save tasks:", err)
+			}
 		}
 		waitForEnter(reader)
 
@@ -66,7 +79,28 @@ func showMenu() {
 }
 
 // Features
-func addTask(reader *bufio.Reader, tasks []Task, nextID int) ([]Task, int) {
+
+func loadTasks() ([]Task, int, error) {
+	var tasks []Task
+	data, err := os.ReadFile("tasks.json")
+	if os.IsNotExist(err) || len(data) == 0 {
+		//for missing file and empty file
+		return tasks, 1, nil
+	}
+	if err != nil {
+		return tasks, 1, err
+	}
+	err = json.Unmarshal(data, &tasks)
+	if err != nil {
+		return tasks, 1, err
+	}
+	if len(tasks) == 0 {
+		return tasks, 1, nil
+	}
+	return tasks, tasks[len(tasks)-1].ID + 1, err
+
+}
+func addTask(reader *bufio.Reader, tasks []Task, nextID int) ([]Task, int, bool) {
 	fmt.Print("Enter Task: ")
 	inputTask := readLine(reader)
 	task := Task{
@@ -77,7 +111,7 @@ func addTask(reader *bufio.Reader, tasks []Task, nextID int) ([]Task, int) {
 	tasks = append(tasks, task)
 	nextID++
 	fmt.Println("Task", inputTask, "added.")
-	return tasks, nextID
+	return tasks, nextID, true
 }
 
 func viewTasks(tasks []Task) {
@@ -95,16 +129,16 @@ func viewTasks(tasks []Task) {
 	}
 }
 
-func toggleTask(reader *bufio.Reader, tasks []Task) []Task {
+func toggleTask(reader *bufio.Reader, tasks []Task) ([]Task, bool) {
 	index := selectTaskByID(reader, tasks, "toggle")
 
 	if index == -1 {
-		return tasks
+		return tasks, false
 	}
 
 	if !confirm(reader) {
 		fmt.Println("Cancelled toggling task.")
-		return tasks
+		return tasks, false
 	}
 	tasks[index].Completed = !tasks[index].Completed
 	if tasks[index].Completed {
@@ -112,29 +146,29 @@ func toggleTask(reader *bufio.Reader, tasks []Task) []Task {
 	} else {
 		fmt.Println("Marked as incomplete:", tasks[index].Title)
 	}
-	return tasks
+	return tasks, true
 }
 
-func deleteTask(reader *bufio.Reader, tasks []Task) []Task {
+func deleteTask(reader *bufio.Reader, tasks []Task) ([]Task, bool) {
 	index := selectTaskByID(reader, tasks, "delete")
 	if index == -1 {
-		return tasks
+		return tasks, false
 	}
 	if !confirm(reader) {
 		fmt.Println("Cancelled deleting task.")
-		return tasks
+		return tasks, false
 	}
 	deletedTask := tasks[index].Title
 	tasks = slices.Delete(tasks, index, index+1)
 	fmt.Println("Deleted:", deletedTask)
-	return tasks
+	return tasks, true
 }
 
-func editTask(reader *bufio.Reader, tasks []Task) []Task {
+func editTask(reader *bufio.Reader, tasks []Task) ([]Task, bool) {
 	index := selectTaskByID(reader, tasks, "edit")
 
 	if index == -1 {
-		return tasks
+		return tasks, false
 	}
 	currentTitle := tasks[index].Title
 	fmt.Printf("Current title: %s\n", currentTitle)
@@ -142,11 +176,23 @@ func editTask(reader *bufio.Reader, tasks []Task) []Task {
 	newTitle := readLine(reader)
 	if !confirm(reader) {
 		fmt.Println("Cancelled edit.")
-		return tasks
+		return tasks, false
 	}
 	tasks[index].Title = newTitle
 	fmt.Printf("Task updated: \n %s \n -> \n %s \n", currentTitle, newTitle)
-	return tasks
+	return tasks, true
+}
+
+func saveTasks(tasks []Task) error {
+	tasksByte, err := json.MarshalIndent(tasks, "", "    ")
+	if err != nil {
+		return err
+	}
+	err = os.WriteFile("tasks.json", tasksByte, 0644)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 // Helpers
